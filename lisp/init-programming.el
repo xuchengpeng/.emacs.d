@@ -2,11 +2,6 @@
 ;;; Commentary:
 ;;; Code:
 
-(use-package elisp-mode
-  :ensure nil
-  :custom
-  (elisp-fontify-semantically t))
-
 (use-package flymake
   :hook (prog-mode . flymake-mode)
   :init

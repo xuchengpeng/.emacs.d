@@ -1,0 +1,14 @@
+lisp/init-org.el
+  h_76dde7977e1f21 45,48,51-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.30.1",
+  "base_commit_sha": "b02305759ee3d1f1f45ce07a1def0f65c46e5e59",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

@@ -42,20 +42,16 @@
                         (org-agenda-span 1)
                         (org-deadline-warning-days 0)
                         (org-scheduled-past-days 0)))
-            (agenda "" ((org-agenda-overriding-header "Next 3 days")
+            (agenda "" ((org-agenda-overriding-header "Next 7 days")
                         (org-agenda-start-on-weekday nil)
                         (org-agenda-start-day "+1d")
-                        (org-agenda-span 3)
+                        (org-agenda-span 7)
                         (org-deadline-warning-days 0)
                         (org-agenda-skip-function '(org-agenda-skip-entry-if 'todo 'done))))
-            (agenda "" ((org-agenda-overriding-header "Upcoming 14 days")
-                        (org-agenda-time-grid nil)
-                        (org-agenda-start-on-weekday nil)
-                        (org-agenda-start-day "+4d")
-                        (org-agenda-span 14)
-                        (org-agenda-show-all-dates nil)
-                        (org-deadline-warning-days 0)
-                        (org-agenda-skip-function '(org-agenda-skip-entry-if 'todo 'done))))))))
+            (alltodo "" ((org-agenda-overriding-header "All todo")
+                         (org-agenda-skip-function
+                          '(or (org-agenda-skip-entry-if 'regexp "\\[#[A]\\]")
+                               (org-agenda-skip-entry-if 'scheduled 'deadline)))))))))
 
   (add-hook
    'org-agenda-mode-hook

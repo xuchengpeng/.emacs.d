@@ -112,12 +112,6 @@
   :init
   (setq electric-pair-inhibit-predicate 'electric-pair-conservative-inhibit))
 
-(defun +delete-trailing-whitespace ()
-  "Delete trailing whitespace before save."
-  (setq show-trailing-whitespace t)
-  (delete-trailing-whitespace-mode 1))
-(add-hook 'prog-mode-hook #'+delete-trailing-whitespace)
-
 (use-package avy
   :ensure t
   :commands (avy-goto-char avy-goto-word-1)

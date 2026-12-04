@@ -56,7 +56,8 @@
   :commands (elfeed)
   :config
   (setq elfeed-db-directory (expand-file-name "elfeed" dotemacs-cache-dir)
-        elfeed-feeds '("https://planet.emacslife.com/atom.xml"))
+        elfeed-feeds '("https://planet.emacslife.com/atom.xml"
+                       "https://www.emacsnews.com/feed.xml"))
   (add-hook 'elfeed-show-mode-hook
             (lambda ()
               (setq-local shr-use-fonts nil))))

@@ -182,7 +182,7 @@ CONTENTS is the transcoded contents string.  INFO is a plist
 holding export options."
     (concat
      "<!DOCTYPE html>\n"
-     "<html lang=\"en\" class=\"scroll-smooth\">\n"
+     (format "<html lang=\"%s\" class=\"scroll-smooth\">\n" (plist-get info :language))
      "<head>\n"
      "<meta charset=\"utf-8\">\n"
      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"

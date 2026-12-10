@@ -253,7 +253,16 @@ Examples:
   (+modeline-mode)
 
   (require 'init-echo-bar)
-  (echo-bar-mode))
+  (echo-bar-mode)
+
+  (require 'init-dashboard)
+  (add-hook
+   'dashboard-mode-hook
+   (lambda ()
+     (setq-local tab-line-exclude t
+                 +modeline-left '(+modeline--buffer-default-directory)
+                 +modeline-right '(+modeline--major-mode))))
+  (dashboard))
 
 (add-hook 'window-setup-hook #'+init-ui)
 

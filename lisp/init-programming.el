@@ -23,8 +23,7 @@
                          (eglot-ensure))))
   :init
   (setq eglot-autoshutdown t
-        eglot-send-changes-idle-time 0.5
-        eglot-events-buffer-config '(:size 0 :format full)
+        eglot-events-buffer-config '(:size 0 :format short)
         eglot-code-action-indications '(eldoc-hint)))
 
 (use-package treesit

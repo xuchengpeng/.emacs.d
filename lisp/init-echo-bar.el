@@ -2,8 +2,6 @@
 ;;; Commentary:
 ;;; Code:
 
-(require 'cl-lib)
-(require 'subr-x)
 (require 'timer)
 
 (defgroup echo-bar nil
@@ -12,7 +10,6 @@
 
 (defcustom echo-bar-modules
   '(echo-bar--input-method
-    echo-bar--word-count
     echo-bar--hostname
     echo-bar--text-scale
     echo-bar--time)
@@ -21,7 +18,7 @@
   :type '(list function))
 
 (defcustom echo-bar-right-padding 0
-  "Number of columns between the text and right margin."
+  "Number of columns between the text and the right edge of the window."
   :group 'echo-bar
   :type 'number)
 
@@ -104,15 +101,9 @@ If nil, don't update the echo bar automatically."
     (propertize current-input-method-title 'face '(:inherit (bold echo-bar-magenta-face)))))
 
 (defun echo-bar--text-scale ()
-  "Text-Scale info."
+  "Text scale info."
   (when (bound-and-true-p text-scale-mode)
     (propertize (format "(%s)" text-scale-mode-lighter) 'face 'echo-bar-gray-face)))
-
-(defun echo-bar--word-count ()
-  "Word count."
-  (when (member major-mode '(text-mode markdown-mode gfm-mode org-mode))
-    (propertize (format "%dW" (count-words (point-min) (point-max)))
-                'face 'echo-bar-yellow-face)))
 
 (defun echo-bar--hostname ()
   "Display remote hostname."
@@ -122,10 +113,7 @@ If nil, don't update the echo bar automatically."
 
 (defun echo-bar--time ()
   "Display time."
-  (propertize (format-time-string "%Y-%m-%d %H:%M %a") 'face 'echo-bar-gray-face))
-
-(defvar echo-bar-text nil
-  "The text currently displayed in the echo bar.")
+  (propertize (format-time-string "%b %d %H:%M") 'face 'echo-bar-gray-face))
 
 (defvar echo-bar-overlays nil
   "List of overlays displaying the echo bar contents.")
@@ -134,77 +122,92 @@ If nil, don't update the echo bar automatically."
   "Setup the echo bar in the minibuffer."
   (when echo-bar-minibuffer
     ;; Remove all dead overlays from the list
-    (setq echo-bar-overlays (seq-filter 'overlay-buffer echo-bar-overlays))
-    (let ((new-overlay (make-overlay (point-max) (point-max) nil t t)))
-      (overlay-put new-overlay 'priority 1)
-      (push new-overlay echo-bar-overlays))
+    (setq echo-bar-overlays (seq-filter #'overlay-buffer echo-bar-overlays))
+    ;; Reuse the overlay already living in this minibuffer buffer instead of
+    ;; piling up a new one on every minibuffer invocation.
+    (unless (seq-find (lambda (o) (eq (overlay-buffer o) (current-buffer)))
+                      echo-bar-overlays)
+      (let ((new-overlay (make-overlay (point-max) (point-max) nil t t)))
+        (overlay-put new-overlay 'priority 1)
+        (push new-overlay echo-bar-overlays)))
     (echo-bar-update)))
 
 (defun echo-bar--str-len (str)
-  "Calculate STR in pixel width."
-  (let ((width (frame-char-width))
-        (len (string-pixel-width str)))
-    (+ (/ len width)
-       (if (zerop (% len width)) 0 1))))  ; add one if exceeed
+  "Return the width of STR in columns, rounded up."
+  ;; Measure in the minibuffer window so the correct face/font applies.
+  (with-selected-window (minibuffer-window (selected-frame))
+    (let ((width (frame-char-width))
+          (len (string-pixel-width str)))
+      (+ (/ len width)
+         (if (zerop (% len width)) 0 1)))))  ; round up to whole columns
 
 (defun echo-bar-set-text (text)
   "Set the text displayed by the echo bar to TEXT."
-  (unless (active-minibuffer-window)
-    (let* ((wid (+ (echo-bar--str-len text) echo-bar-right-padding
-                   (if (and (display-graphic-p)
-                            (> (nth 1 (window-fringes)) 0)
-                            (not overflow-newline-into-fringe)
-                            (<= echo-bar-right-padding 0))
-                       1
-                     0)))
-           ;; Align the text to the correct width to make it right aligned
-           (spc (propertize " " 'cursor 1 'display
-                            `(space :align-to (- right-fringe ,wid)))))
-
-      (setq echo-bar-text
-            (concat
-             ;; Wrap the text to the next line if the last line of echo bar is too long
-             (when (>
-                    (echo-bar--str-len
-                     (car (last (string-split (substring-no-properties (or (current-message) "")) "\n"))))
-                    (- (frame-width) wid 2))
-               "\n")
-             spc
-             text))
-
-      ;; Add the correct text to each echo-bar overlay
-      (dolist (o echo-bar-overlays)
-        (when (overlay-buffer o)
-          (overlay-put o 'after-string echo-bar-text)))
-
-      ;; Display the text in Minibuf-0
-      (with-current-buffer " *Minibuf-0*"
-        (delete-region (point-min) (point-max))
-        (insert echo-bar-text)))))
+  (let* ((wid (+ (echo-bar--str-len text) echo-bar-right-padding
+                 (if (and (display-graphic-p)
+                          (> (nth 1 (window-fringes
+                                     (minibuffer-window (selected-frame)))) 0)
+                          (<= echo-bar-right-padding 0))
+                     1
+                   0)))
+         ;; Right-align the text; the bar always renders in the
+         ;; minibuffer window (which doubles as the echo area).
+         (content (concat (propertize " " 'cursor 1 'display
+                                      `(space :align-to (- right-fringe ,wid)))
+                          text))
+         ;; Wrap onto the next line when the overlay's own buffer content
+         ;; wraps or is truncated (on continuation lines the align-to
+         ;; target is measured from the logical line start, so the
+         ;; padding space collapses and the bar loses its alignment), or
+         ;; when its last line leaves no room for the bar.
+         (max-len (- (frame-width) wid 2)))
+    (dolist (o echo-bar-overlays)
+      (when-let* ((buf (overlay-buffer o)))
+        (overlay-put o 'after-string
+                     (if (with-current-buffer buf
+                           (or (> (point-max) (frame-width))
+                               (> (mod (point-max) (frame-width)) max-len)))
+                         (concat "\n" content)
+                       content))))))
 
 (defun echo-bar-update ()
-  "Udpate the text in the echo bar."
-  (echo-bar-set-text
-   (mapconcat
-    'identity
-    (cl-remove-if
-     #'(lambda (n) (eq (length n) 0))
-     (mapcar #'(lambda (mod) (ignore-errors (funcall mod))) echo-bar-modules))
-    echo-bar-separator)))
+  "Update the text in the echo bar."
+  ;; Evaluate the modules in the buffer the user is working in: the
+  ;; timer may fire from arbitrary contexts, and during minibuffer
+  ;; activity `selected-window' is the minibuffer window itself, so
+  ;; fall back to the window selected before the minibuffer was
+  ;; entered.
+  (let* ((pre-win (minibuffer-selected-window))
+         (win (if (window-live-p pre-win) pre-win (selected-window))))
+    (echo-bar-set-text
+     (with-current-buffer (window-buffer win)
+       (mapconcat
+        #'identity
+        (seq-remove
+         (lambda (s) (or (null s) (string-empty-p s)))
+         (mapcar (lambda (mod) (ignore-errors (funcall mod))) echo-bar-modules))
+        echo-bar-separator)))))
 
 (defun echo-bar-enable ()
   "Enable echo-bar."
   (echo-bar-disable)
 
-  ;; Create overlays in each echo area buffer
-  (dolist (buf '(" *Echo Area 0*" " *Echo Area 1*"))
+  ;; Create overlays in the echo-area buffers and *Minibuf-0*.  The
+  ;; latter needs a seed space: an entirely empty buffer shows no
+  ;; after-string.
+  (dolist (buf '(" *Echo Area 0*" " *Echo Area 1*" " *Minibuf-0*"))
     (with-current-buffer (get-buffer-create buf)
       (remove-overlays (point-min) (point-max))
+      (when (and (string= (buffer-name) " *Minibuf-0*")
+                 (= (point-min) (point-max)))
+        (insert " "))
       (push (make-overlay (point-max) (point-max) nil t t) echo-bar-overlays)))
 
   ;; Start the timer to automatically update
   (when echo-bar-update-interval
     (run-with-timer 0.5 echo-bar-update-interval 'echo-bar-update))
+  ;; Update immediately
+  (echo-bar-update)
 
   ;; Add the setup function to the minibuffer hook
   (add-hook 'minibuffer-setup-hook #'echo-bar--minibuffer-setup))
@@ -214,10 +217,6 @@ If nil, don't update the echo bar automatically."
   ;; Remove echo-bar overlays
   (mapc 'delete-overlay echo-bar-overlays)
   (setq echo-bar-overlays nil)
-
-  ;; Remove text from Minibuf-0
-  (with-current-buffer " *Minibuf-0*"
-    (delete-region (point-min) (point-max)))
 
   ;; Cancel the update timer
   (cancel-function-timers #'echo-bar-update)

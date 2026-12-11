@@ -1,0 +1,43 @@
+lisp/init-modeline.el
+  h_76dde7977e1f21 80-82,106-109,115-116,130,149-150,175-176,195,267-270,347-348,350
+  s_e16a5c35150f4f::t_dbd98cebeda038 7
+  s_e16a5c35150f4f::t_d288bd635421d1 250
+  s_e16a5c35150f4f::t_6b294f609b1882 340
+  s_e16a5c35150f4f::t_a81cfc54ad1f8a 257,263
+  s_e16a5c35150f4f::t_6db7bbed1be65b 330
+  s_e16a5c35150f4f::t_87f0b04c99ccc8 240,245-249,251
+  s_e16a5c35150f4f::t_e28a693715d7f2 23-26,41-44,47-50,59-62,65,67-69
+  s_e16a5c35150f4f::t_24571c1ec802bf 66
+  s_e16a5c35150f4f::t_407e6c887d48b4 101-102
+  s_e16a5c35150f4f::t_2aeaabd5354e4c 261
+  s_e16a5c35150f4f::t_2524521571d9f2 202
+  s_e16a5c35150f4f::t_764c7fa4779899 29-32,35-38,53-56,70-72,76
+  s_e16a5c35150f4f::t_cd5b414748ca12 262
+  s_e16a5c35150f4f::t_f3c1adfdd2538a 183
+  s_e16a5c35150f4f::t_213af15e25fb10 252-256
+  s_e16a5c35150f4f::t_d3f0a5b4473c9d 264-266
+custom.example.el
+  s_e16a5c35150f4f::t_43babeab9d890d 43-44,47
+  s_e16a5c35150f4f::t_7c48347b3b0c16 42,45-46,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "649303b6e880a90f5bff215a5d02aea754997c98",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_e16a5c35150f4f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d9ce3db1affeQflfeIjK107S8c",
+        "model": "GLM-5.3"
+      },
+      "human_author": null
+    }
+  }
+}

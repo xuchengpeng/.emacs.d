@@ -4,6 +4,7 @@
 
 (require 'cl-lib)
 (require 'subr-x)
+(require 'seq)
 
 (defgroup +modeline nil
   "A minimal and modern mode-line."
@@ -19,68 +20,66 @@
   "Default face."
   :group '+modeline-faces)
 
-(defface +modeline-emphasis-face
-  '((t (:inherit (+modeline-default-face mode-line-emphasis))))
-  "Face used for emphasis."
+(defface +modeline-red-face
+  '((((background light)) :foreground "#a60000")
+    (((background dark)) :foreground "#ff5f59"))
+  "Red face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-green-face
+  '((((background light)) :foreground "#006800")
+    (((background dark)) :foreground "#44bc44"))
+  "Green face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-yellow-face
+  '((((background light)) :foreground "#6f5500")
+    (((background dark)) :foreground "#d0bc00"))
+  "Yellow face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-blue-face
+  '((((background light)) :foreground "#0031a9")
+    (((background dark)) :foreground "#2fafff"))
+  "Blue face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-magenta-face
+  '((((background light)) :foreground "#721045")
+    (((background dark)) :foreground "#feacd0"))
+  "Magenta face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-cyan-face
+  '((((background light)) :foreground "#005e8b")
+    (((background dark)) :foreground "#00d3d0"))
+  "Cyan face for the mode-line."
+  :group '+modeline-faces)
+
+(defface +modeline-gray-face
+  '((((background light)) :foreground "#595959")
+    (((background dark)) :foreground "#989898"))
+  "Gray face for the mode-line."
   :group '+modeline-faces)
 
 (defface +modeline-highlight-face
-  '((t (:inherit (+modeline-default-face mode-line-highlight))))
+  '((t :inherit (+modeline-magenta-face) :box t))
   "Face used for highlighting."
   :group '+modeline-faces)
 
-(defface +modeline-buffer-id-face
-  '((t (:inherit (+modeline-default-face mode-line-buffer-id))))
-  "Face used for the filename part of the mode-line buffer path."
-  :group '+modeline-faces)
-
-(defface +modeline-buffer-path-face
-  '((((background light)) :foreground "#0031a9" :weight bold)
-    (((background dark)) :foreground "#2fafff" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face used for the dirname part of the buffer path."
-  :group '+modeline-faces)
-
-(defface +modeline-buffer-modified-face
-  '((((background light)) :foreground "#6f5500" :weight bold)
-    (((background dark)) :foreground "#d0bc00" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face used for the \\='unsaved\\=' symbol in the mode-line."
-  :group '+modeline-faces)
-
-(defface +modeline-buffer-major-mode-face
-  '((((background light)) :foreground "#0031a9" :weight bold)
-    (((background dark)) :foreground "#2fafff" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face used for the major-mode segment in the mode-line."
-  :group '+modeline-faces)
-
-(defface +modeline-vc-face
-  '((((background light)) :foreground "#006800" :weight bold)
-    (((background dark)) :foreground "#44bc44" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face for vc in the mode-line."
-  :group '+modeline-faces)
-
-(defface +modeline-info-face
-  '((((background light)) :foreground "#005e8b" :weight bold)
-    (((background dark)) :foreground "#00d3d0" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face for infos in the mode-line."
+(defface +modeline-error-face
+  '((t :inherit (+modeline-red-face) :weight bold))
+  "Face for errors in the mode-line."
   :group '+modeline-faces)
 
 (defface +modeline-warning-face
-  '((((background light)) :foreground "#6f5500" :weight bold)
-    (((background dark)) :foreground "#d0bc00" :weight bold)
-    (t :inherit +modeline-default-face))
+  '((t :inherit (+modeline-yellow-face) :weight bold))
   "Face for warnings in the mode-line."
   :group '+modeline-faces)
 
-(defface +modeline-error-face
-  '((((background light)) :foreground "#a60000" :weight bold)
-    (((background dark)) :foreground "#ff5f59" :weight bold)
-    (t :inherit +modeline-default-face))
-  "Face for errors in the mode-line."
+(defface +modeline-info-face
+  '((t :inherit (+modeline-cyan-face) :weight bold))
+  "Face for infos in the mode-line."
   :group '+modeline-faces)
 
 (defvar eglot-menu)
@@ -99,19 +98,22 @@
 (declare-function mc/num-cursors "ext:multiple-cursors-core")
 (declare-function warning-numeric-level "warnings")
 
-(defun +modeline-face (&optional face)
-  "Display FACE in the selected window."
+(defun +modeline-face (&optional face &rest attrs)
+  "Display FACE in the selected window, with extra face ATTRS."
   (if (mode-line-window-selected-p)
       `(:inherit (+modeline-default-face
                   ,(cond ((facep face) face)
-                         (t 'mode-line-active))))
-    `(:inherit (+modeline-default-face mode-line-inactive ,(when (facep face) face)))))
+                         (t 'mode-line-active)))
+                 ,@attrs)
+    `(:inherit (+modeline-default-face mode-line-inactive ,(when (facep face) face))
+               ,@attrs)))
 
 (defun +modeline-display-text (text)
   "Display TEXT in mode-line."
   (if (mode-line-window-selected-p)
       text
-    (propertize text 'face `(:inherit (mode-line-inactive ,(get-text-property 0 'face text))))))
+    (let ((face (get-text-property 0 'face text)))
+      (propertize text 'face `(:inherit (mode-line-inactive ,@(and face (list face))))))))
 
 (defsubst +modeline--spc ()
   "Whitespace."
@@ -125,7 +127,7 @@
   "Display `default-directory'."
   (propertize
    (abbreviate-file-name default-directory)
-   'face (+modeline-face '+modeline-buffer-path-face)))
+   'face (+modeline-face '+modeline-blue-face :weight 'bold)))
 
 (defvar-keymap +modeline--buffers-menu
   :doc "Buffers menu in mode-line."
@@ -144,8 +146,8 @@
   (propertize
    (buffer-name)
    'face (if (and (buffer-modified-p) (not buffer-read-only))
-             (+modeline-face '+modeline-buffer-modified-face)
-           (+modeline-face '+modeline-buffer-id-face))
+             (+modeline-face '+modeline-warning-face)
+           (+modeline-face nil :weight 'bold))
    'help-echo (format "Buffer name: %s\nmouse-1: Buffers menu"
                       (or (buffer-file-name) (buffer-name)))
    'mouse-face '+modeline-highlight-face
@@ -170,14 +172,15 @@
 (defun +modeline--multiple-cursors ()
   "Display the number of multiple cursors."
   (when (and (bound-and-true-p multiple-cursors-mode) (mode-line-window-selected-p))
-    (propertize (format "mc:%d" (mc/num-cursors)) 'face '+modeline-emphasis-face)))
+    (propertize (format "mc:%d" (mc/num-cursors))
+                'face (+modeline-face '+modeline-cyan-face :slant 'italic))))
 
 (defun +modeline--selection-info ()
   "Selection info in mode-line."
   (when (and mark-active (mode-line-window-selected-p))
     (let* ((beg (region-beginning))
            (end (region-end))
-           (lines (count-lines beg (min end (point-max)))))
+           (lines (count-lines beg end)))
       (propertize
        (concat
         (cond ((bound-and-true-p rectangle-mark-mode)
@@ -189,14 +192,14 @@
               (t
                (format "%dC" (- end beg))))
         (format " %dW" (count-words beg end)))
-       'face '+modeline-emphasis-face))))
+       'face (+modeline-face '+modeline-cyan-face :slant 'italic)))))
 
 (defun +modeline--eglot ()
   "Eglot in mode-line."
   (when (bound-and-true-p eglot--managed-mode)
     (propertize
      eglot-menu-string
-     'face (+modeline-face 'eglot-mode-line)
+     'face (+modeline-face '+modeline-cyan-face)
      'mouse-face '+modeline-highlight-face
      'help-echo "Eglot: Emacs LSP client\nmouse-1: Eglot menu\nmouse-3: LSP server control menu"
      'local-map (let ((map (make-sparse-keymap)))
@@ -234,22 +237,37 @@
   "Major mode in mode-line."
   (propertize
    (format-mode-line mode-name)
-   'face (+modeline-face '+modeline-buffer-major-mode-face)
+   'face (+modeline-face '+modeline-blue-face :weight 'bold)
    'help-echo "Major mode\nmouse-1: Display major mode menu\nmouse-2: Show help for major mode\nmouse-3: Toggle minor modes"
    'mouse-face '+modeline-highlight-face
    'local-map mode-line-major-mode-keymap))
 
+(defun +modeline--vc-state-face (state-face)
+  "Map vc STATE-FACE to a `+modeline' palette face."
+  (pcase state-face
+    ('vc-up-to-date-state '+modeline-green-face)
+    ('vc-edited-state '+modeline-yellow-face)
+    ('vc-locally-added-state '+modeline-cyan-face)
+    ('vc-conflict-state '+modeline-red-face)
+    ('vc-missing-state '+modeline-red-face)
+    ('vc-removed-state '+modeline-gray-face)
+    ('vc-ignored-state '+modeline-gray-face)
+    ('vc-locked-state '+modeline-magenta-face)
+    (_ '+modeline-green-face)))
+
 (defun +modeline--vc-info ()
   "Version control info in mode-line."
   (when (and vc-mode buffer-file-name)
-    (let* ((backend (vc-backend buffer-file-name))
-           (mode (cadr (split-string (string-trim vc-mode) "^[A-Z]+[-:]+"))))
-      (propertize
-       (concat "@" mode)
-       'face (+modeline-face '+modeline-vc-face)
-       'help-echo (get-text-property 0 'help-echo mode)
-       'mouse-face '+modeline-highlight-face
-       'local-map (get-text-property 0 'local-map mode)))))
+    (let ((mode (string-trim-left vc-mode)))
+      (unless (string-empty-p mode)
+        (propertize
+         mode
+         'face (+modeline-face
+                (+modeline--vc-state-face (get-text-property 0 'face mode))
+                :weight 'bold)
+         'help-echo (get-text-property 0 'help-echo mode)
+         'mouse-face '+modeline-highlight-face
+         'local-map (get-text-property 0 'local-map mode))))))
 
 (defvar-local +modeline--flymake nil)
 (defun +modeline--update-flymake (&rest _)
@@ -309,7 +327,7 @@
     +modeline--multiple-cursors
     +modeline--selection-info)
   "List of items on the left of mode-line."
-  :type '(list function)
+  :type '(repeat function)
   :group '+modeline)
 
 (defcustom +modeline-right
@@ -319,17 +337,17 @@
     +modeline--vc-info
     +modeline--flymake)
   "List of items on the right of mode-line."
-  :type '(list function)
+  :type '(repeat function)
   :group '+modeline)
 
 (defun +modeline--format (segments)
   "Return a string from a list of SEGMENTS."
   (mapconcat
    'identity
-   (cl-remove-if
-    #'(lambda (n) (eq (length n) 0))
+   (seq-remove
+    (lambda (s) (or (null s) (string-empty-p s)))
     (mapcar
-     #'(lambda (mod) (ignore-errors (funcall mod)))
+     (lambda (mod) (ignore-errors (funcall mod)))
      segments))
    (+modeline--wspc)))
 

@@ -1,0 +1,40 @@
+lisp/init-echo-bar.el
+  s_9527c3082e3f5d::t_186f8281229c52 198,201-203
+  s_9527c3082e3f5d::t_82ad6b5381b0f5 158-162,168-169
+  s_9527c3082e3f5d::t_0c8140e8a91a63 146,148-149,153-157,166
+  s_9527c3082e3f5d::t_75345aa32570e5 175-179,182-189
+  s_9527c3082e3f5d::t_1263658109cb38 195-197
+  s_9527c3082e3f5d::t_6e51e8068658e7 136,142
+  s_9527c3082e3f5d::t_4e69efaf2646ef 21
+  s_9527c3082e3f5d::t_14506532ca9a4e 116
+  s_9527c3082e3f5d::t_8c7cc5d9e1cfcd 167,170-171
+  s_9527c3082e3f5d::t_1778a6bbdaba57 163-165
+  s_9527c3082e3f5d::t_0fd9f5bca1b77c 180-181
+  s_9527c3082e3f5d::t_32fefc57f6f867 147,150-152
+  s_9527c3082e3f5d::t_437d4e709b3c3a 125-132
+  s_9527c3082e3f5d::t_d86678f27aabb8 104
+  s_9527c3082e3f5d::t_03f81a4fc7fdfe 137-141
+  s_9527c3082e3f5d::t_a80004e256e8c6 174
+  h_76dde7977e1f21 209-210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "cea8037b35fc7b9a98e26cf0c42bac9b42341797",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_9527c3082e3f5d": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d9d7c97d2ffehVSJ8dp8ZmK7Ys",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

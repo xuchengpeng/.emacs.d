@@ -1,0 +1,67 @@
+lisp/init-dashboard.el
+  s_78112ab4a98bb6::t_d8c34239a6edc3 172,174-175
+  s_78112ab4a98bb6::t_173ec88f96b559 96,129,139,149
+  s_baecb2d3c923f9::t_1c8d07a6ad67f6 213-214
+  s_78112ab4a98bb6::t_802d17542d8118 207
+  s_78112ab4a98bb6::t_8db64279e26c0d 101-110,113,115,117-119,121-128,130-138,142
+  s_78112ab4a98bb6::t_16df1fa991c88b 31-37
+  s_78112ab4a98bb6::t_b74aa1ec638a8c 140-141
+  s_78112ab4a98bb6::t_908558ff053cfc 111-112,120
+  h_76dde7977e1f21 56,69-71,74,90-95,160-161
+  s_78112ab4a98bb6::t_21ef970dc27ea1 50-54,59-60
+  s_78112ab4a98bb6::t_29047f65f1c59f 204
+  s_78112ab4a98bb6::t_6526d9115ae04b 68,73,79
+  s_78112ab4a98bb6::t_739a87ff1fcc24 144-148,150-153
+  s_78112ab4a98bb6::t_3d952030879dd2 209
+  s_78112ab4a98bb6::t_3cc3795f699e32 178
+  s_78112ab4a98bb6::t_2d005fb4622642 158
+  s_78112ab4a98bb6::t_88c72a437e938b 189-190,192
+  s_78112ab4a98bb6::t_0442af11cc8e18 98,100
+  s_78112ab4a98bb6::t_3b2b407f65df60 205
+  s_baecb2d3c923f9::t_4eec509e2e765c 210
+  s_78112ab4a98bb6::t_9d0bbbf8cddf03 57-58
+  s_78112ab4a98bb6::t_c2a0f3caac2933 114,116
+  s_78112ab4a98bb6::t_cd40f8f98394b6 203
+  s_baecb2d3c923f9::t_b2b45e4c4c410f 14
+  s_78112ab4a98bb6::t_12532ad051ebd5 40
+  s_baecb2d3c923f9::t_975d33807b93f2 1-13,15-29,38-39,55,61-67,72,75-78,80-89,154-157,159,171,173,176,186-188,193-202,206
+  s_78112ab4a98bb6::t_677eb0fe374592 177,179-185
+  s_baecb2d3c923f9::t_724bc1bbd6e81d 211-212
+  s_78112ab4a98bb6::t_aa3af8aedacf1d 30,97,99,191,208
+  s_78112ab4a98bb6::t_249d144685b3fa 162-170
+  s_78112ab4a98bb6::t_4b787407b565b1 41-49
+  s_78112ab4a98bb6::t_faf62179bf98ab 143
+lisp/init-ui.el
+  h_76dde7977e1f21 256-261
+  s_78112ab4a98bb6::t_3d535a4fef57b1 265
+  s_78112ab4a98bb6::t_868bdac879310f 262-264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "135503b29c78f27d43918517d4fbb8f8b2ff3204",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_78112ab4a98bb6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da10a2c58ffe7Sp441WnrP94rx",
+        "model": "GLM-5.3"
+      },
+      "human_author": null
+    },
+    "s_baecb2d3c923f9": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_da13573ebffepvncH8ztZmX68P",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

@@ -112,12 +112,9 @@
     `(:inherit (+modeline-default-face mode-line-inactive ,(when (facep face) face))
                ,@attrs)))
 
-(defun +modeline-display-text (text)
-  "Display TEXT in mode-line."
-  (if (mode-line-window-selected-p)
-      text
-    (let ((face (get-text-property 0 'face text)))
-      (propertize text 'face `(:inherit (mode-line-inactive ,@(and face (list face))))))))
+(defun +modeline--escape (text)
+  "Escape %-constructs in TEXT for display in mode-line."
+  (replace-regexp-in-string "%" "%%" text))
 
 (defsubst +modeline--spc ()
   "Whitespace."
@@ -148,7 +145,7 @@
 (defun +modeline--buffer-name ()
   "Buffer name in mode-line."
   (propertize
-   (buffer-name)
+   (+modeline--escape (buffer-name))
    'face (if (and (buffer-modified-p) (not buffer-read-only))
              (+modeline-face '+modeline-warning-face)
            (+modeline-face nil :weight 'bold))
@@ -167,7 +164,7 @@
 (defun +modeline--position ()
   "Position in mode-line."
   (propertize
-   (format-mode-line "%l:%c %p%%")
+   "%l:%c %p"
    'face (+modeline-face)
    'help-echo "Buffer position\nmouse-1: Toggle Line and Column Number Display"
    'mouse-face '+modeline-highlight-face
@@ -198,6 +195,17 @@
         (format " %dW" (count-words beg end)))
        'face (+modeline-face '+modeline-cyan-face :slant 'italic)))))
 
+(defvar +modeline--eglot-menu-map nil)
+
+(defun +modeline--eglot-menu-map ()
+  "Return the eglot menu keymap in mode-line."
+  (or +modeline--eglot-menu-map
+      (setq +modeline--eglot-menu-map
+            (let ((map (make-sparse-keymap)))
+              (keymap-set map "<mode-line> <mouse-1>" eglot-menu)
+              (keymap-set map "<mode-line> <mouse-3>" eglot-server-menu)
+              map))))
+
 (defun +modeline--eglot ()
   "Eglot in mode-line."
   (when (bound-and-true-p eglot--managed-mode)
@@ -206,10 +214,11 @@
      'face (+modeline-face '+modeline-cyan-face)
      'mouse-face '+modeline-highlight-face
      'help-echo "Eglot: Emacs LSP client\nmouse-1: Eglot menu\nmouse-3: LSP server control menu"
-     'local-map (let ((map (make-sparse-keymap)))
-                  (keymap-set map "<mode-line> <mouse-1>" eglot-menu)
-                  (keymap-set map "<mode-line> <mouse-3>" eglot-server-menu)
-                  map))))
+     'local-map (+modeline--eglot-menu-map))))
+
+(defvar-keymap +modeline--eol-menu-map
+  :doc "EOL menu in mode-line."
+  "<mode-line> <mouse-1>" #'mode-line-change-eol)
 
 (defun +modeline--buffer-encoding ()
   "Buffer encoding in mode-line."
@@ -223,9 +232,7 @@
     'face (+modeline-face)
     'mouse-face '+modeline-highlight-face
     'help-echo "End-of-line style\nmouse-1: Cycle change"
-    'local-map (let ((map (make-sparse-keymap)))
-                 (keymap-set map "<mode-line> <mouse-1>" #'mode-line-change-eol)
-                 map))
+    'local-map +modeline--eol-menu-map)
    (+modeline--spc)
    (let ((sys (coding-system-plist buffer-file-coding-system)))
      (propertize
@@ -262,7 +269,7 @@
 (defun +modeline--vc-info ()
   "Version control info in mode-line."
   (when (and vc-mode buffer-file-name)
-    (let ((mode (string-trim-left vc-mode)))
+    (let ((mode (+modeline--escape (string-trim-left vc-mode))))
       (unless (string-empty-p mode)
         (propertize
          mode
@@ -274,8 +281,19 @@
          'local-map (get-text-property 0 'local-map mode))))))
 
 (defvar-local +modeline--flymake nil)
+
+(defvar +modeline--flymake-menu-map nil)
+
+(defun +modeline--flymake-menu-map ()
+  "Return the flymake menu keymap in mode-line."
+  (or +modeline--flymake-menu-map
+      (setq +modeline--flymake-menu-map
+            (let ((map (make-sparse-keymap)))
+              (keymap-set map "<mode-line> <mouse-1>" flymake-menu)
+              map))))
+
 (defun +modeline--update-flymake (&rest _)
-  "Update flymake in mode-line."
+  "Update cached flymake info in mode-line."
   (setq
    +modeline--flymake
    (let* ((known (hash-table-keys flymake--state))
@@ -285,9 +303,9 @@
           (all-disabled (and disabled (null running)))
           (some-waiting (cl-set-difference running reported)))
      (cond
-      (some-waiting (propertize "!!" 'face '+modeline-info-face))
-      ((null known) (propertize "!!" 'face '+modeline-error-face))
-      (all-disabled (propertize "!!" 'face '+modeline-warning-face))
+      (some-waiting 'waiting)
+      ((null known) 'unknown)
+      (all-disabled 'disabled)
       (t (let ((warning-level (warning-numeric-level :warning))
                (debug-level (warning-numeric-level :debug))
                (.error 0)
@@ -303,27 +321,37 @@
                                ((> severity debug-level) (cl-incf .warning))
                                (t (cl-incf .debug))))))
                     flymake--state)
-           (propertize
-            (concat
-             (propertize "!" 'face (cond ((> .error 0) '+modeline-error-face)
-                                         ((> .warning 0) '+modeline-warning-face)
-                                         (t '+modeline-info-face)))
-             (propertize (number-to-string .error) 'face '+modeline-error-face)
-             "/"
-             (propertize (number-to-string .warning) 'face '+modeline-warning-face)
-             "/"
-             (propertize (number-to-string .debug) 'face '+modeline-info-face))
-            'help-echo (format "Flymake\nerror:%d, warning:%d, debug:%d\nmouse-1: Flymake menu"
-                               .error .warning .debug)
-            'mouse-face '+modeline-highlight-face
-            'local-map (let ((map (make-sparse-keymap)))
-                         (keymap-set map "<mode-line> <mouse-1>" flymake-menu)
-                         map))))))))
+           (list .error .warning .debug)))))))
 
 (defun +modeline--flymake ()
   "Flymake in mode-line."
   (when (and (bound-and-true-p flymake-mode) (bound-and-true-p flymake--state))
-    (+modeline-display-text +modeline--flymake)))
+    (cond
+     ((eq +modeline--flymake 'waiting)
+      (propertize "!!" 'face (+modeline-face '+modeline-info-face)))
+     ((eq +modeline--flymake 'unknown)
+      (propertize "!!" 'face (+modeline-face '+modeline-gray-face)))
+     ((eq +modeline--flymake 'disabled)
+      (propertize "!!" 'face (+modeline-face '+modeline-warning-face)))
+     ((consp +modeline--flymake)
+      (let ((.error (nth 0 +modeline--flymake))
+            (.warning (nth 1 +modeline--flymake))
+            (.debug (nth 2 +modeline--flymake)))
+        (propertize
+         (concat
+          (propertize "!" 'face (+modeline-face
+                                 (cond ((> .error 0) '+modeline-error-face)
+                                       ((> .warning 0) '+modeline-warning-face)
+                                       (t '+modeline-info-face))))
+          (propertize (number-to-string .error) 'face (+modeline-face '+modeline-error-face))
+          "/"
+          (propertize (number-to-string .warning) 'face (+modeline-face '+modeline-warning-face))
+          "/"
+          (propertize (number-to-string .debug) 'face (+modeline-face '+modeline-info-face)))
+         'help-echo (format "Flymake\nerror:%d, warning:%d, debug:%d\nmouse-1: Flymake menu"
+                            .error .warning .debug)
+         'mouse-face '+modeline-highlight-face
+         'local-map (+modeline--flymake-menu-map)))))))
 
 (defcustom +modeline-left
   '(+modeline--buffer-info

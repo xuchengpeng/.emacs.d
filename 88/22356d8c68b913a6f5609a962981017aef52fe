@@ -1,0 +1,32 @@
+lisp/init-modeline.el
+  s_0eac857c33b696::t_4d72fb8736b014 115-117
+  s_0eac857c33b696::t_daf68172f841a1 167
+  s_0eac857c33b696::t_7b24f53160fa3c 198-208,217
+  s_0eac857c33b696::t_f9bdb33317066b 219-221,235
+  s_0eac857c33b696::t_83800a9941ddc3 284-294,296,306-308,324,329-353
+  s_0eac857c33b696::t_8a42f1bbfe50ca 148
+  s_0eac857c33b696::t_663ad0cbc83983 218
+  s_0eac857c33b696::t_27b6b073309c87 354
+  h_76dde7977e1f21 272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "8822356d8c68b913a6f5609a962981017aef52fe",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0eac857c33b696": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d9706125dffeCmRKmSDhbdi0IG",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

@@ -82,6 +82,10 @@
   "Face for infos in the mode-line."
   :group '+modeline-faces)
 
+(defconst +modeline--default-format
+  (eval (car (get 'mode-line-format 'standard-value)) t)
+  "Default Emacs `mode-line-format'.")
+
 (defvar eglot-menu)
 (defvar eglot-menu-string)
 (defvar eglot-server-menu)
@@ -366,7 +370,7 @@
 
 (defun +modeline--disable ()
   "Disable +modeline."
-  (setq-default mode-line-format nil)
+  (setq-default mode-line-format +modeline--default-format)
   (advice-remove #'flymake--handle-report #'+modeline--update-flymake))
 
 (define-minor-mode +modeline-mode

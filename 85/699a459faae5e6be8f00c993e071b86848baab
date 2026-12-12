@@ -1,0 +1,25 @@
+lisp/init-modeline.el
+  s_0eac857c33b696::t_657a46dfcd3141 373
+  h_76dde7977e1f21 85-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.70.1",
+  "base_commit_sha": "85699a459faae5e6be8f00c993e071b86848baab",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  },
+  "sessions": {
+    "s_0eac857c33b696": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d9706125dffeCmRKmSDhbdi0IG",
+        "model": "GLM-5.3"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

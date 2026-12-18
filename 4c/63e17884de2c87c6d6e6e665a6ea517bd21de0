@@ -1,0 +1,19 @@
+custom.example.el
+  s_dba184d2e2764a::t_9999ea57a53fcc 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "10.90.1",
+  "base_commit_sha": "4c63e17884de2c87c6d6e6e665a6ea517bd21de0",
+  "prompts": {},
+  "sessions": {
+    "s_dba184d2e2764a": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d77f4dabcffezlrV4oDF8m8PwA",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

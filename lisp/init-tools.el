@@ -42,6 +42,12 @@
   (with-eval-after-load 'em-alias
     (setq eshell-command-aliases-list (append eshell-command-aliases-list +eshell-aliases))))
 
+(use-package doc-view
+  :ensure nil
+  :commands (doc-view-toggle-display doc-view-clear-cache)
+  :custom
+  (doc-view-resolution 200))
+
 (use-package gptel
   :ensure t
   :commands (gptel gptel-send gptel-rewrite)

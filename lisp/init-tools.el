@@ -46,7 +46,8 @@
   :ensure nil
   :commands (doc-view-toggle-display doc-view-clear-cache)
   :custom
-  (doc-view-resolution 200))
+  (doc-view-resolution 200)
+  (doc-view-cache-directory (expand-file-name "docview" dotemacs-cache-dir)))
 
 (use-package gptel
   :ensure t

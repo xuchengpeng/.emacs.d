@@ -35,8 +35,9 @@
     (use-package catppuccin-themes
       :vc (:url "https://github.com/xuchengpeng/catppuccin-themes")
       :config
+      (setq modus-themes-to-toggle '(catppuccin-latte catppuccin-mocha))
       (defun +catppuccin-themes-custom-faces (&rest _)
-        (catppuccin-themes-with-colors
+        (modus-themes-with-colors
           (custom-set-faces
            `(+modeline-red-face ((t :foreground ,red)))
            `(+modeline-green-face ((t :foreground ,green)))
@@ -52,9 +53,10 @@
            `(echo-bar-magenta-face ((t :foreground ,mauve)))
            `(echo-bar-cyan-face ((t :foreground ,sky)))
            `(echo-bar-gray-face ((t :foreground ,subtext0))))))
-      (add-hook 'catppuccin-themes-after-load-theme-hook #'+catppuccin-themes-custom-faces)
-      (catppuccin-themes-load-theme 'catppuccin-latte)
-      (keymap-global-set "<f5>" #'catppuccin-themes-toggle)))
+      (add-hook 'modus-themes-after-load-theme-hook #'+catppuccin-themes-custom-faces)
+      (catppuccin-themes-take-over-modus-themes-mode 1)
+      (modus-themes-load-theme 'catppuccin-latte)
+      (keymap-global-set "<f5>" #'modus-themes-toggle)))
   (advice-add #'+init-theme :override #'+init-theme-override))
 
 ;;; custom.el ends here

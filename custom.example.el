@@ -32,30 +32,30 @@
 
 (with-eval-after-load 'init-ui
   (defun +init-theme-override ()
-    (use-package catppuccin-themes
-      :vc (:url "https://github.com/xuchengpeng/catppuccin-themes")
+    (use-package gruvbox-themes
+      :load-path "D:/github/gruvbox-themes/"
       :config
-      (setq modus-themes-to-toggle '(catppuccin-latte catppuccin-mocha))
-      (defun +catppuccin-themes-custom-faces (&rest _)
+      (setq modus-themes-to-toggle '(gruvbox-dark-medium gruvbox-light-medium))
+      (defun +themes-custom-faces (&rest _)
         (modus-themes-with-colors
           (custom-set-faces
            `(+modeline-red-face ((t :foreground ,red)))
            `(+modeline-green-face ((t :foreground ,green)))
            `(+modeline-yellow-face ((t :foreground ,yellow)))
            `(+modeline-blue-face ((t :foreground ,blue)))
-           `(+modeline-magenta-face ((t :foreground ,mauve)))
-           `(+modeline-cyan-face ((t :foreground ,teal)))
-           `(+modeline-gray-face ((t :foreground ,subtext0)))
+           `(+modeline-magenta-face ((t :foreground ,magenta)))
+           `(+modeline-cyan-face ((t :foreground ,cyan)))
+           `(+modeline-gray-face ((t :foreground ,fg-dim)))
            `(echo-bar-red-face ((t :foreground ,red)))
            `(echo-bar-green-face ((t :foreground ,green)))
            `(echo-bar-yellow-face ((t :foreground ,yellow)))
            `(echo-bar-blue-face ((t :foreground ,blue)))
-           `(echo-bar-magenta-face ((t :foreground ,mauve)))
-           `(echo-bar-cyan-face ((t :foreground ,sky)))
-           `(echo-bar-gray-face ((t :foreground ,subtext0))))))
-      (add-hook 'modus-themes-after-load-theme-hook #'+catppuccin-themes-custom-faces)
-      (catppuccin-themes-take-over-modus-themes-mode 1)
-      (modus-themes-load-theme 'catppuccin-latte)
+           `(echo-bar-magenta-face ((t :foreground ,magenta)))
+           `(echo-bar-cyan-face ((t :foreground ,cyan)))
+           `(echo-bar-gray-face ((t :foreground ,fg-dim))))))
+      (add-hook 'modus-themes-after-load-theme-hook #'+themes-custom-faces)
+      (gruvbox-themes-take-over-modus-themes-mode 1)
+      (modus-themes-load-theme 'gruvbox-dark-medium)
       (keymap-global-set "<f5>" #'modus-themes-toggle)))
   (advice-add #'+init-theme :override #'+init-theme-override))
 

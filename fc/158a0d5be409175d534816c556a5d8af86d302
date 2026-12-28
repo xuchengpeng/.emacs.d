@@ -1,0 +1,19 @@
+lisp/init-dashboard.el
+  s_f7899bef8ab5c8::t_24d72406edfd00 161-165,206
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "fc158a0d5be409175d534816c556a5d8af86d302",
+  "prompts": {},
+  "sessions": {
+    "s_f7899bef8ab5c8": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d5556ba6effea9XQu36Jkh7AOV",
+        "model": "DeepSeek-V4.1-Flash"
+      },
+      "human_author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

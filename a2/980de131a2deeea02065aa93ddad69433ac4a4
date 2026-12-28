@@ -1,0 +1,14 @@
+lisp/init-tools.el
+  h_76dde7977e1f21 121-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "a2980de131a2deeea02065aa93ddad69433ac4a4",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

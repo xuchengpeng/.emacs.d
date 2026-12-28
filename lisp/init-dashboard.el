@@ -158,9 +158,11 @@ inserted when ENTRIES is empty."
     (run-hooks 'dashboard-widgets))
   (goto-char (point-min)))
 
-(defun dashboard--resize (&optional _)
-  "Center the dashboard buffer in its windows before redisplay."
-  (dolist (win (get-buffer-window-list dashboard-name nil t))
+(defun dashboard--resize (&optional window)
+  "Center the dashboard buffer in WINDOW or its windows."
+  (dolist (win (if (windowp window)
+                   (list window)
+                 (get-buffer-window-list dashboard-name nil t)))
     (let ((want (max 0 (/ (- (window-total-width win) dashboard-width) 2))))
       (when (/= (or (car (window-margins win)) 0) want)
         (ignore-errors
@@ -201,7 +203,7 @@ its window.  Press `g' to re-render."
   (setq-local auto-hscroll-mode nil)
   (setq-local display-line-numbers-type nil)
   (setq-local revert-buffer-function #'dashboard--revert)
-  (add-hook 'pre-redisplay-functions #'dashboard--resize nil t)
+  (add-hook 'window-size-change-functions #'dashboard--resize nil t)
   (dashboard--render)
   (dashboard--resize))
 

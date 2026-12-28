@@ -49,6 +49,63 @@
   (doc-view-resolution 200)
   (doc-view-cache-directory (expand-file-name "docview" dotemacs-cache-dir)))
 
+(defcustom +reading-mode-width 100
+  "Target content width in columns for `+reading-mode'.
+Window margins are computed symmetrically so the text body stays near this width when
+the window is wide enough."
+  :type 'integer
+  :group 'editing)
+
+(defvar-local +reading-mode--saved-visual-line nil
+  "Value of `visual-line-mode' when `+reading-mode' was enabled.")
+
+(defvar-local +reading-mode--saved-margins nil
+  "Alist of (WINDOW LEFT RIGHT) margins saved by `+reading-mode'.")
+
+(defun +reading-mode--resize (&optional window)
+  "Center the current buffer in WINDOW or all its windows.
+WINDOW is passed by `window-size-change-functions'.  When called without a window, all
+windows displaying the current buffer are processed.  Each window's original margins
+are saved once so that disabling `+reading-mode' can restore them."
+  (dolist (win (if (windowp window)
+                   (list window)
+                 (get-buffer-window-list (current-buffer) nil t)))
+    (let ((margins (window-margins win)))
+      (unless (assq win +reading-mode--saved-margins)
+        (push (list win (car margins) (cdr margins)) +reading-mode--saved-margins))
+      (let ((want (max 0 (/ (- (window-total-width win) +reading-mode-width) 2))))
+        (when (or (/= (or (car margins) 0) want)
+                  (/= (or (cdr margins) 0) want))
+          (ignore-errors
+            (let (window-configuration-change-hook)
+              (set-window-margins win want want))))))))
+
+(define-minor-mode +reading-mode
+  "Minor mode for comfortable reading and writing.
+When enabled, center the current buffer using balanced window margins around
+`+reading-mode-width', hide the mode line, enable `visual-line-mode', and keep margins
+updated through buffer-local `window-size-change-functions'.  When disabled, restore the
+original window margins, mode line, and `visual-line-mode' state."
+  :lighter " Read"
+  (if +reading-mode
+      (progn
+        (setq +reading-mode--saved-visual-line visual-line-mode)
+        (setq-local mode-line-format nil)
+        (setq +reading-mode--saved-margins nil)
+        (+reading-mode--resize)
+        (add-hook 'window-size-change-functions #'+reading-mode--resize nil t)
+        (visual-line-mode 1))
+    (remove-hook 'window-size-change-functions #'+reading-mode--resize t)
+    (pcase-dolist (`(,window ,left ,right) +reading-mode--saved-margins)
+      (when (window-live-p window)
+        (set-window-margins window left right)))
+    (setq +reading-mode--saved-margins nil)
+    (kill-local-variable 'mode-line-format)
+    (if +reading-mode--saved-visual-line
+        (visual-line-mode 1)
+      (visual-line-mode -1))
+    (setq +reading-mode--saved-visual-line nil)))
+
 (use-package gptel
   :ensure t
   :commands (gptel gptel-send gptel-rewrite)
@@ -117,26 +174,6 @@
              denote-silo-select-silo-then-command
              denote-silo-dired
              denote-silo-cd))
-
-(use-package olivetti
-  :ensure t
-  :commands (+olivetti-mode)
-  :init
-  (define-minor-mode +olivetti-mode
-    "Minor mode for a comfortable reading and writing environment."
-    :init-value nil
-    :global nil
-    (if +olivetti-mode
-        (progn
-          (olivetti-mode 1)
-          (setq-local mode-line-format nil))
-      (progn
-        (olivetti-mode -1)
-        (kill-local-variable 'mode-line-format))))
-  (keymap-global-set "C-c o" #'+olivetti-mode)
-  :config
-  (setq-default olivetti-body-width 0.5)
-  (setq olivetti-minimum-body-width 80))
 
 (provide 'init-tools)
 ;;; init-tools.el ends here

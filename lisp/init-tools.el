@@ -118,5 +118,25 @@
              denote-silo-dired
              denote-silo-cd))
 
+(use-package olivetti
+  :ensure t
+  :commands (+olivetti-mode)
+  :init
+  (define-minor-mode +olivetti-mode
+    "Minor mode for a comfortable reading and writing environment."
+    :init-value nil
+    :global nil
+    (if +olivetti-mode
+        (progn
+          (olivetti-mode 1)
+          (setq-local mode-line-format nil))
+      (progn
+        (olivetti-mode -1)
+        (kill-local-variable 'mode-line-format))))
+  (keymap-global-set "C-c o" #'+olivetti-mode)
+  :config
+  (setq-default olivetti-body-width 0.5)
+  (setq olivetti-minimum-body-width 80))
+
 (provide 'init-tools)
 ;;; init-tools.el ends here

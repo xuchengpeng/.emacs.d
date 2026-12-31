@@ -1,0 +1,14 @@
+custom.example.el
+  h_ed38e434fe4504 36,38,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "7402dd9f6c078e54a5e1d2c94ce2523888a00597",
+  "prompts": {},
+  "humans": {
+    "h_ed38e434fe4504": {
+      "author": "xucp <chuckxcp@qq.com>"
+    }
+  }
+}

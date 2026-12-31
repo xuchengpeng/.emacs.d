@@ -1,0 +1,14 @@
+README.md
+  h_76dde7977e1f21 3-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "11.20.1",
+  "base_commit_sha": "55fd985acdb8f9b23f9e83dd3275578130a81f5a",
+  "prompts": {},
+  "humans": {
+    "h_76dde7977e1f21": {
+      "author": "xuchengpeng <chuckxcp@qq.com>"
+    }
+  }
+}

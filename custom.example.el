@@ -33,9 +33,9 @@
 (with-eval-after-load 'init-ui
   (defun +init-theme-override ()
     (use-package gruvbox-themes
-      :load-path "D:/github/gruvbox-themes/"
+      :vc (:url "https://github.com/xucp/gruvbox-themes")
       :config
-      (setq modus-themes-to-toggle '(gruvbox-dark-medium gruvbox-light-medium))
+      (setq modus-themes-to-toggle '(gruvbox-material-dark-medium gruvbox-material-light-medium))
       (defun +themes-custom-faces (&rest _)
         (modus-themes-with-colors
           (custom-set-faces
@@ -55,7 +55,7 @@
            `(echo-bar-gray-face ((t :foreground ,fg-dim))))))
       (add-hook 'modus-themes-after-load-theme-hook #'+themes-custom-faces)
       (gruvbox-themes-take-over-modus-themes-mode 1)
-      (modus-themes-load-theme 'gruvbox-dark-medium)
+      (modus-themes-load-theme 'gruvbox-material-dark-medium)
       (keymap-global-set "<f5>" #'modus-themes-toggle)))
   (advice-add #'+init-theme :override #'+init-theme-override))
 
